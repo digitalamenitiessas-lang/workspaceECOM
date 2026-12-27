@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
       Authorization: `Bearer ${clave}`,
       'Content-Type': 'application/json',
       'HTTP-Referer': process.env.URL_PUBLICA || 'http://localhost:3100',
-      'X-Title': 'ECOM · Digital Amenities — Espacio de trabajo',
+      'X-Title': 'ECOM - Digital Amenities - Espacio de trabajo', // solo ASCII: los encabezados no admiten «—» ni «·»
     },
     body: JSON.stringify({
       model: process.env.OPENROUTER_MODEL || MODELO_POR_DEFECTO,
@@ -49,10 +49,11 @@ export async function POST(req: NextRequest) {
       temperature: 0.3,
       messages: [{ role: 'system', content: sistema }, ...mensajes],
     }),
-  }).catch(() => null)
+  }).catch((e) => { console.error('asistente: no se pudo llamar a OpenRouter', e); return null })
 
   if (!r) return texto('No me pude conectar con el servicio de IA. Probá de nuevo en un rato.', 502)
   if (!r.ok || !r.body) {
+    console.error('asistente: OpenRouter respondió', r.status, (await r.text().catch(() => '')).slice(0, 300))
     const motivo =
       r.status === 401 || r.status === 403 ? 'OpenRouter rechazó la clave. Hay que revisarla.'
       : r.status === 402 ? 'No hay saldo en OpenRouter. Hay que cargar crédito en openrouter.ai.'

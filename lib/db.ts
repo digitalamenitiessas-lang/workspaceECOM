@@ -19,7 +19,7 @@ async function abrir(): Promise<Base> {
   let transaccion: Tx
   if (url) {
     const postgres = (await import('postgres')).default
-    const sql = postgres(url, { max: 5, prepare: false })
+    const sql = postgres(url, { max: 5, prepare: false, onnotice: () => {} })
     base = { query: (s, p = []) => sql.unsafe(s, p as any[]) as unknown as Promise<Fila[]> }
     transaccion = async (f) => { await sql.begin((tx) => f({ query: (s, p = []) => tx.unsafe(s, p as any[]) as unknown as Promise<Fila[]> })) }
   } else {
