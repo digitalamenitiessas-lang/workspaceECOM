@@ -77,7 +77,7 @@ export function Ingreso({ personas }: { personas: P[] }) {
                   <span className={`grid size-11 shrink-0 place-items-center rounded-xl text-sm font-extrabold ${p.equipo ? 'bg-white/15 group-hover:bg-marino group-hover:text-white' : 'bg-linear-to-br from-rojo to-vino text-white'}`}>{iniciales(p.nombre)}</span>
                   <span className="min-w-0">
                     <span className="block truncate font-bold">{p.nombre}</span>
-                    <span className="block truncate text-sm opacity-70">{p.cargo || p.area}</span>
+                    {!p.equipo && <span className="block truncate text-sm opacity-70">{p.cargo || p.area}</span>}
                   </span>
                 </button>
               ))}
