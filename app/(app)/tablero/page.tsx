@@ -84,22 +84,22 @@ export default async function Tablero() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Seccion titulo="Dónde se traba">
-          <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs uppercase tracking-wide text-gris"><th className="px-2 py-2">Responsable</th><th className="px-2 text-right">Abiertos</th><th className="px-2 text-right">Vencidos</th><th className="px-2 text-right">Recordatorios</th></tr></thead>
+          <div className="-mx-1 overflow-x-auto"><table className="w-full text-sm">
+            <thead><tr className="text-left text-xs uppercase tracking-wide text-gris"><th className="px-2 py-2">Responsable</th><th className="px-2 text-right"><span className="sm:hidden">Abie.</span><span className="hidden sm:inline">Abiertos</span></th><th className="px-2 text-right"><span className="sm:hidden">Venc.</span><span className="hidden sm:inline">Vencidos</span></th><th className="hidden px-2 text-right sm:table-cell">Recordatorios</th></tr></thead>
             <tbody>
               {ranking.map((x) => (
                 <tr key={x.nombre} className="border-t border-borde">
-                  <td className="px-2 py-2"><Link href={`/compromisos?persona=${x.id ?? 'sin'}`} className="flex items-center gap-2 font-semibold">
+                  <td className="px-2 py-2"><Link href={`/compromisos?persona=${x.id ?? 'sin'}`} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
                     {x.nombre === 'Sin responsable' ? <span className="chip bg-peligro-100 text-peligro">Sin responsable</span> : <><Avatar nombre={x.nombre} chico />{x.nombre}</>}
                     {x.org === 'DA' && <span className="chip bg-marino text-white">DA</span>}
                   </Link></td>
                   <td className="px-2 text-right">{x.abiertos}</td>
                   <td className={`px-2 text-right font-bold ${x.vencidos ? 'text-peligro' : 'text-gris'}`}>{x.vencidos}</td>
-                  <td className="px-2 text-right text-gris">{x.recordatorios}</td>
+                  <td className="hidden px-2 text-right text-gris sm:table-cell">{x.recordatorios}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </Seccion>
 
         <Seccion titulo="Próximas seis semanas">
@@ -111,10 +111,10 @@ export default async function Tablero() {
                   <ul className="mt-1 space-y-1">
                     {s.xs.map((c) => (
                       <li key={c.id}><Link href={`/compromisos/${c.codigo}`} className="flex items-center gap-2 rounded-lg px-2 py-1 text-sm hover:bg-fondo">
-                        <span className="w-14 shrink-0 text-xs font-semibold text-gris">{fecha(c.vence)}</span>
+                        <span className="w-12 shrink-0 text-xs font-semibold text-gris sm:w-14">{fecha(c.vence).slice(0, 5)}</span>
                         <span className={`size-2 shrink-0 rounded-full ${lado(c) === 'DA' ? 'bg-marino' : 'bg-magenta'}`} />
                         <span className="min-w-0 flex-1 truncate">{c.titulo}</span>
-                        <Estado estado={vencido(c) ? 'bloqueado' : c.estado} />
+                        <span className="hidden sm:inline"><Estado estado={vencido(c) ? 'bloqueado' : c.estado} /></span>
                       </Link></li>
                     ))}
                   </ul>

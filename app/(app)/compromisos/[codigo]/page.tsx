@@ -30,7 +30,7 @@ export default async function Detalle({ params }: { params: Promise<{ codigo: st
   return (
     <div className="space-y-5">
       <Link href="/compromisos" className="text-sm font-semibold text-marino hover:underline">← Compromisos</Link>
-      <div className="tarjeta p-5 sm:p-6">
+      <div className="tarjeta p-4 sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
           <Lado c={c} /><span className="text-sm font-bold text-gris">{c.codigo}</span>
           <span className="text-sm text-gris">· {etiquetaEtapa(c.etapa)} · {c.tipo === 'entrega' ? 'Entrega de Digital Amenities' : 'Pedido'}</span>
@@ -61,7 +61,7 @@ export default async function Detalle({ params }: { params: Promise<{ codigo: st
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           {tests.length > 0 && <Pruebas codigo={c.codigo} pruebas={tests} equipo={yo.equipo} />}
           {tests.length === 0 && yo.equipo && c.tipo === 'entrega' && <Pruebas codigo={c.codigo} pruebas={[]} equipo />}
           <section className="tarjeta p-5">
@@ -70,11 +70,14 @@ export default async function Detalle({ params }: { params: Promise<{ codigo: st
             <div className="mt-5 border-t border-borde pt-4"><Comentar codigo={c.codigo} /></div>
           </section>
         </div>
+        {/* En celular las acciones van primero: es lo que se viene a hacer */}
+        <div className="order-first min-w-0 lg:order-none">
         <Acciones
           c={c} yo={{ id: yo.id, nombre: yo.nombre }} url={url} puede={puede} escalable={escalable}
           referente={referente ? { nombre: referente.nombre, telefono: referente.telefono, email: referente.email } : null}
           gente={gente.map((p) => ({ id: p.id, nombre: p.nombre }))}
         />
+        </div>
       </div>
     </div>
   )

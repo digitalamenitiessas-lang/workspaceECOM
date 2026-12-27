@@ -38,14 +38,15 @@ export function Avatar({ nombre, chico = false }: { nombre: string | null; chico
 export function FilaCompromiso({ c, mostrarResponsable = true }: { c: Compromiso; mostrarResponsable?: boolean }) {
   const sinResp = !c.responsable
   return (
-    <Link href={`/compromisos/${c.codigo}`} className="group flex items-start gap-3 rounded-xl px-3 py-3 transition hover:bg-fondo">
+    <Link href={`/compromisos/${c.codigo}`} className="group flex items-start gap-2.5 rounded-xl px-2 py-3 transition hover:bg-fondo sm:gap-3 sm:px-3">
       <div className="pt-0.5"><Lado c={c} /></div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="text-xs font-bold text-gris">{c.codigo}</span>
-          <span className="font-semibold text-tinta group-hover:text-marino">{c.titulo}</span>
+          <span className="min-w-0 break-words font-semibold text-tinta group-hover:text-marino">{c.titulo}</span>
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gris">
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 sm:hidden"><Estado estado={c.estado} /><Vence c={c} /></div>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gris">
           {mostrarResponsable && (sinResp
             ? <span className="chip bg-peligro-100 text-peligro">Sin responsable</span>
             : <span className="inline-flex items-center gap-1.5"><Avatar nombre={c.responsable} chico />{c.responsable}</span>)}
@@ -54,7 +55,7 @@ export function FilaCompromiso({ c, mostrarResponsable = true }: { c: Compromiso
           {c.pruebas > 0 && <span>· pruebas {c.pruebas_ok}/{c.pruebas}{c.pruebas_falla ? `, ${c.pruebas_falla} con falla` : ''}</span>}
         </div>
       </div>
-      <div className="flex shrink-0 flex-col items-end gap-1">
+      <div className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
         <Estado estado={c.estado} />
         <Vence c={c} />
       </div>
@@ -64,7 +65,7 @@ export function FilaCompromiso({ c, mostrarResponsable = true }: { c: Compromiso
 
 export function Seccion({ titulo, extra, children, className = '' }: { titulo: string; extra?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`tarjeta p-4 sm:p-5 ${className}`}>
+    <section className={`tarjeta min-w-0 p-4 sm:p-5 ${className}`}>
       <div className="mb-2 flex items-center justify-between gap-3 px-1">
         <h2 className="text-base font-extrabold text-marino">{titulo}</h2>
         {extra}

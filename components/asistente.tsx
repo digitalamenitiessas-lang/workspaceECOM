@@ -107,13 +107,13 @@ export function Asistente({ personaId, equipo, nombre }: { personaId: number; eq
     <div className="no-imprimir">
       {!abierto && (
         <button onClick={() => setAbierto(true)} aria-label="Abrir el asistente"
-          className="fixed right-5 bottom-5 z-30 flex items-center gap-2 rounded-full bg-linear-to-r from-rojo to-vino px-5 py-3 font-bold text-white shadow-lg shadow-vino/30 transition hover:brightness-110">
+          className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-2 rounded-full bg-linear-to-r from-rojo to-vino p-3 font-bold text-white shadow-lg shadow-vino/30 transition hover:brightness-110 md:right-5 md:bottom-5 md:px-5">
           <span className="grid size-6 place-items-center rounded-full bg-white/20 text-sm">✦</span>
-          Asistente
+          <span className="hidden md:inline">Asistente</span>
         </button>
       )}
       {abierto && (
-        <section className="fixed inset-x-3 bottom-3 z-30 flex h-[min(640px,calc(100vh-1.5rem))] flex-col overflow-hidden rounded-2xl border border-borde bg-white shadow-2xl sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[420px]">
+        <section className="fixed inset-0 z-40 flex h-dvh flex-col overflow-hidden bg-white md:inset-auto md:right-5 md:bottom-5 md:h-[min(640px,calc(100dvh-2.5rem))] md:w-[420px] md:rounded-2xl md:border md:border-borde md:shadow-2xl">
           <header className="flex items-center gap-3 bg-marino px-4 py-3 text-white">
             <span className="grid size-8 place-items-center rounded-full bg-linear-to-br from-rojo to-vino text-sm">✦</span>
             <div className="leading-tight">
@@ -155,10 +155,10 @@ export function Asistente({ personaId, equipo, nombre }: { personaId: number; eq
           <form onSubmit={(e) => { e.preventDefault(); preguntar(entrada) }} className="flex items-end gap-2 border-t border-borde bg-white p-3">
             <textarea ref={campo} value={entrada} onChange={(e) => setEntrada(e.target.value)} rows={1} maxLength={2000}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); preguntar(entrada) } }}
-              placeholder="Preguntá lo que necesites…" className="campo max-h-32 min-h-10 flex-1 resize-none" />
+              placeholder="Preguntá lo que necesites…" className="campo max-h-32 min-h-10 min-w-0 flex-1 resize-none" />
             <button disabled={pensando || !entrada.trim()} className="boton-primario disabled:opacity-40">Enviar</button>
           </form>
-          <p className="bg-white px-3 pb-2 text-[10px] text-gris">Lo responde una IA con los datos del espacio: puede equivocarse, confirmá lo importante.</p>
+          <p className="bg-white px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-[10px] text-gris">Lo responde una IA con los datos del espacio: puede equivocarse, confirmá lo importante.</p>
         </section>
       )}
     </div>
