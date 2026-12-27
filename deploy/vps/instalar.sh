@@ -123,7 +123,10 @@ CADDY=/etc/caddy/$APP.caddy
 IP=$(curl -s --max-time 5 https://api.ipify.org || true)
 ACTIVOS=""
 for d in $DOMINIOS; do
-  r=$(getent ahostsv4 "$d" | awk 'NR==1{print $1}' || true)
+  # Se pregunta a un DNS público (como hará Let's Encrypt): el del servidor puede
+  # tener guardado un «no existe» de antes de crear el registro.
+  r=$(dig +short A "$d" @1.1.1.1 2>/dev/null | tail -1 || true)
+  [ -n "$r" ] || r=$(getent ahostsv4 "$d" | awk 'NR==1{print $1}' || true)
   if [ -n "$IP" ] && [ "$r" = "$IP" ]; then ACTIVOS="$ACTIVOS $d"; else echo "   ! $d todavía no apunta a este servidor: lo dejo para después"; fi
 done
 ACTIVOS=$(echo $ACTIVOS)
