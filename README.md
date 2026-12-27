@@ -59,6 +59,14 @@ Variables de entorno:
 | `OPENROUTER_MODEL` | Modelo del asistente (por defecto `anthropic/claude-sonnet-5.6`). |
 | `URL_PUBLICA` | Dirección pública del sitio (se informa a OpenRouter). |
 
+## En el VPS de Digital Amenities
+
+Corre en el mismo servidor que el dashboard de DA (`2.25.185.242`): servicio `ecomws` en `127.0.0.1:3220`, detrás de Caddy, con su propia base en la Postgres del servidor y respaldo diario en `/root/respaldos/ecomws`.
+
+- **Instalar (una vez):** subir `datos/semilla.json` a `/root/ecomws-semilla.json` y correr `bash deploy/vps/instalar.sh <dominio>` como root. Al final muestra el enlace de invitación.
+- **Actualizar:** push a `main` y `ssh root@2.25.185.242 deploy-ecomws`. Si la compilación falla, sigue la versión anterior.
+- **Clave del asistente:** `powershell -ExecutionPolicy Bypass -File scripts\cargar-clave-asistente.ps1` desde tu computadora. La pide sin mostrarla y la guarda en el `.env.local` del servidor.
+
 ## Conectar con Claude Duet
 
 Duet mira las apps que tenés conectadas (mail, calendario). Dos caminos, los dos de solo lectura:
