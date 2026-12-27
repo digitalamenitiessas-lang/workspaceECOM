@@ -1,0 +1,97 @@
+{
+  "creador": "Ana Equipo",
+  "personas": [
+    {
+      "nombre": "Laura Cliente",
+      "organizacion": "ECOM",
+      "area": "Dirección",
+      "cargo": "Referente del proyecto",
+      "referente": true
+    },
+    {
+      "nombre": "Pedro Cliente",
+      "organizacion": "ECOM",
+      "area": "Sistemas",
+      "cargo": "Responsable técnico"
+    },
+    {
+      "nombre": "Ana Equipo",
+      "organizacion": "DA",
+      "area": "Digital Amenities",
+      "cargo": "Socia",
+      "equipo": true
+    },
+    {
+      "nombre": "Bruno Equipo",
+      "organizacion": "DA",
+      "area": "Digital Amenities",
+      "cargo": "Desarrollo",
+      "equipo": true
+    }
+  ],
+  "compromisos": [
+    {
+      "titulo": "Pasar los accesos de solo lectura",
+      "resp": "Pedro Cliente",
+      "vence": "2027-01-10",
+      "esperado": "Usuario de lectura y VPN.",
+      "bloquea": "Probar los controles con datos reales.",
+      "historia": [
+        {
+          "tipo": "creado",
+          "texto": "Ejemplo ficticio.",
+          "fecha": "2027-01-02"
+        }
+      ]
+    },
+    {
+      "titulo": "Confirmar el referente de cada tema",
+      "resp": "Laura Cliente",
+      "vence": "2027-01-08",
+      "esperado": "Un nombre por tema.",
+      "historia": [
+        {
+          "tipo": "creado",
+          "texto": "Ejemplo ficticio.",
+          "fecha": "2027-01-02"
+        }
+      ]
+    },
+    {
+      "titulo": "Informe de diagnóstico",
+      "tipo": "entrega",
+      "resp": "Ana Equipo",
+      "vence": "2027-01-05",
+      "estado": "entregado",
+      "esperado": "Circuito, hallazgos y plan.",
+      "historia": [
+        {
+          "tipo": "entrega",
+          "texto": "Informe compartido.",
+          "fecha": "2027-01-05"
+        }
+      ]
+    },
+    {
+      "titulo": "Kit de control antes del cierre",
+      "tipo": "entrega",
+      "resp": "Bruno Equipo",
+      "etapa": "corto",
+      "vence": "2027-01-20",
+      "esperado": "Consultas y planilla listas para correr.",
+      "pruebas": [
+        {
+          "titulo": "Con el mes de ejemplo da el total esperado",
+          "esperado": "Coincide con el informe."
+        }
+      ],
+      "historia": [
+        {
+          "tipo": "creado",
+          "texto": "Ejemplo ficticio.",
+          "fecha": "2027-01-02"
+        }
+      ]
+    }
+  ]
+}

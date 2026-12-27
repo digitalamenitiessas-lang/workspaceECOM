@@ -1,0 +1,46 @@
+@import 'tailwindcss';
+
+/* Paleta tomada de ecom.com.ar: azul institucional, magenta y gris claro. */
+@theme {
+  --color-marino: #063565;
+  --color-marino-900: #04264a;
+  --color-marino-700: #0a4a8a;
+  --color-marino-100: #e3ebf5;
+  --color-magenta: #ec268f;
+  --color-magenta-700: #c81a76;
+  --color-magenta-100: #fde4f1;
+  --color-celeste: #2299dd;
+  --color-rojo: #dd3a3c;
+  --color-vino: #8f265d;
+  --color-grafito: #5e5d5d;
+  --color-fondo: #f2f4f9;
+  --color-tinta: #14213d;
+  --color-gris: #5b6478;
+  --color-borde: #dfe4ee;
+  --color-ok: #138a5b;
+  --color-ok-100: #ddf4ea;
+  --color-alerta: #c77700;
+  --color-alerta-100: #fff1d9;
+  --color-peligro: #c62a3a;
+  --color-peligro-100: #fde4e6;
+  --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+}
+
+html { background: var(--color-fondo); color: var(--color-tinta); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+
+@utility tarjeta { @apply rounded-2xl border border-borde bg-white shadow-[0_1px_2px_rgba(6,53,101,0.05)]; }
+@utility boton { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50; }
+@utility boton-primario { @apply boton bg-linear-to-r from-rojo to-vino text-white shadow-sm hover:brightness-110; }
+@utility boton-marino { @apply boton bg-marino text-white hover:bg-marino-700; }
+@utility boton-borde { @apply boton border border-borde bg-white text-marino hover:bg-marino-100; }
+@utility boton-suave { @apply boton text-marino hover:bg-marino-100; }
+@utility campo { @apply w-full rounded-xl border border-borde bg-white px-3 py-2 text-sm outline-none focus:border-marino focus:ring-2 focus:ring-marino-100; }
+@utility etiqueta { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-gris; }
+@utility chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+
+@media print {
+  .no-imprimir { display: none !important; }
+  html, body { background: white; }
+  .tarjeta { box-shadow: none; break-inside: avoid; }
+}

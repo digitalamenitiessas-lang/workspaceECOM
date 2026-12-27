@@ -1,0 +1,30 @@
+{
+  "name": "ecom-seguimiento",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ECOM Chaco · Seguimiento del proyecto de mutuales (Digital Amenities)",
+  "scripts": {
+    "dev": "next dev -p 3100",
+    "build": "next build",
+    "start": "next start -p 3100",
+    "typecheck": "tsc --noEmit",
+    "semilla": "node --experimental-strip-types scripts/semilla.ts",
+    "db:reiniciar": "node scripts/reiniciar.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.16",
+    "next": "^16.5.3",
+    "postgres": "^3.4.12",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  }
+}

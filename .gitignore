@@ -1,0 +1,7 @@
+node_modules/
+.next/
+.local/
+.env*.local
+*.tsbuildinfo
+next-env.d.ts
+datos/semilla.json
