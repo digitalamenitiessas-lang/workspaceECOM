@@ -11,7 +11,7 @@ export default async function PaginaIngreso() {
   const lista = (await personas())
     .filter((p) => p.organizacion === 'ECOM' || p.organizacion === 'DA' || p.organizacion === 'Banco')
     .filter((p) => !['Comisión de Seguimiento', 'Banco del Chaco'].includes(p.nombre))
-    .map((p) => ({ id: p.id, nombre: p.nombre, organizacion: p.organizacion, area: p.area, cargo: p.cargo, equipo: p.equipo }))
+    .map((p) => ({ id: p.id, nombre: p.nombre, organizacion: p.organizacion, area: p.equipo ? '' : p.area, cargo: p.equipo ? '' : p.cargo, equipo: p.equipo }))
   return (
     <div className="min-h-screen bg-[radial-gradient(1200px_600px_at_10%_-10%,#0a4a8a_0%,#063565_45%,#04264a_100%)]">
       <div className="mx-auto flex min-h-screen max-w-5xl flex-col px-5 py-8">
