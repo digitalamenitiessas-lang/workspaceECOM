@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { requierePersona } from '@/lib/sesion'
-import { entregas, quienEntrego as quien } from '@/lib/datos'
+import { entregas, compromisos, abierto, lado, quienEntrego as quien } from '@/lib/datos'
+import { SubirEntrega, type Opcion } from './subir'
 import { Seccion, Vacio, Estado, Avatar } from '@/components/ui'
 import { ListaArchivos } from '@/components/archivos'
 import { fechaHora } from '@/lib/textos'
@@ -15,9 +16,14 @@ const LADOS = [
 ]
 
 export default async function Entregas({ searchParams }: { searchParams: SP }) {
-  await requierePersona()
+  const yo = await requierePersona()
   const sp = await searchParams
-  const todas = await entregas()
+  const [todas, lista0] = await Promise.all([entregas(), compromisos()])
+  // A la gente de ECOM le mostramos sus pedidos; al equipo, todo lo abierto
+  const opciones: Opcion[] = lista0.filter((c) => abierto(c) && (yo.equipo || lado(c) === 'ECOM' || c.responsable_id === yo.id))
+    .map((c) => ({ codigo: c.codigo, titulo: c.titulo, mio: c.responsable_id === yo.id,
+      puede: yo.equipo || yo.referente || c.responsable_id === yo.id || c.pedido_por_id === yo.id }))
+    .sort((a, b) => a.codigo.localeCompare(b.codigo))
   const texto = (sp.q ?? '').trim().toLowerCase()
   const lista = todas.filter((e) => {
     if (sp.lado && quien(e) !== sp.lado) return false
@@ -42,6 +48,8 @@ export default async function Entregas({ searchParams }: { searchParams: SP }) {
         <h1 className="text-3xl font-extrabold tracking-tight text-marino">Entregas</h1>
         <p className="mt-1 text-gris">Todo lo que se entregó o se subió, de los dos lados: documentos, consultas, accesos y archivos. Lo último arriba.</p>
       </div>
+
+      <SubirEntrega opciones={opciones} />
 
       <div className="flex flex-wrap items-center gap-2">
         {LADOS.map((x) => (

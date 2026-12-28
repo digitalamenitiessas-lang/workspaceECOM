@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { SelectorArchivos, adjuntar } from './selector-archivos'
+import { SelectorArchivos, adjuntar } from '@/components/selector-archivos'
 
 export function Comentar({ codigo }: { codigo: string }) {
   const router = useRouter()

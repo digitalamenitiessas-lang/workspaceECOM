@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { SelectorArchivos, adjuntar } from './selector-archivos'
+import { SelectorArchivos, adjuntar } from '@/components/selector-archivos'
 import type { Compromiso } from '@/lib/datos'
 import { cambiarEstado, cambiarFecha, reasignar, registrarEscalamiento, registrarRecordatorio } from '@/lib/acciones'
 import { enlaceMail, enlaceWhatsApp, textoEscalamiento, textoRecordatorio } from '@/lib/textos'

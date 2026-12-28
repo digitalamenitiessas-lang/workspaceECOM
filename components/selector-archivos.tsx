@@ -32,14 +32,14 @@ export function SelectorArchivos({ archivos, cambiar }: { archivos: File[]; camb
 }
 
 // Manda texto y archivos al servidor
-export async function adjuntar(codigo: string, campos: { modo: 'comentario' | 'entrega'; texto: string; enlace?: string }, archivos: File[]) {
+export async function adjuntar(codigo: string, campos: { modo: 'comentario' | 'entrega'; texto: string; enlace?: string; titulo?: string }, archivos: File[]) {
   const fd = new FormData()
-  fd.set('modo', campos.modo); fd.set('texto', campos.texto); fd.set('enlace', campos.enlace ?? '')
+  fd.set('modo', campos.modo); fd.set('texto', campos.texto); fd.set('enlace', campos.enlace ?? ''); if (campos.titulo) fd.set('titulo', campos.titulo)
   for (const a of archivos) fd.append('archivos', a)
   try {
     const r = await fetch(`/api/compromisos/${encodeURIComponent(codigo)}/adjuntar`, { method: 'POST', body: fd })
     const j = await r.json().catch(() => ({}))
-    return r.ok ? { ok: true as const } : { ok: false as const, error: j.error || 'No se pudo guardar. Probá de nuevo.' }
+    return r.ok ? { ok: true as const, codigo: String(j.codigo ?? codigo) } : { ok: false as const, error: j.error || 'No se pudo guardar. Probá de nuevo.' }
   } catch {
     return { ok: false as const, error: 'Sin conexión. Probá de nuevo.' }
   }

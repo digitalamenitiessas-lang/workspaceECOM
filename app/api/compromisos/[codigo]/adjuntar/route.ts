@@ -9,14 +9,22 @@ import { borrar, guardar, revisar } from '@/lib/archivos'
 export async function POST(req: Request, { params }: { params: Promise<{ codigo: string }> }) {
   const yo = await personaActual()
   if (!yo) return NextResponse.json({ error: 'Tu sesión venció. Volvé a entrar.' }, { status: 401 })
-  const { codigo } = await params
-  const c = await q1<{ id: number; estado: string; responsable_id: number | null; pedido_por_id: number | null }>(
-    'select id, estado, responsable_id, pedido_por_id from compromisos where codigo = $1', [codigo])
-  if (!c) return NextResponse.json({ error: 'No existe ese compromiso.' }, { status: 404 })
-
+  const { codigo: pedido } = await params
   let form: FormData
   try { form = await req.formData() } catch { return NextResponse.json({ error: 'No pude leer los archivos. Probá de nuevo.' }, { status: 400 }) }
-  const modo = form.get('modo') === 'entrega' ? 'entrega' : 'comentario'
+
+  // «nuevo»: una entrega que no responde a ningún pedido cargado. Se crea el compromiso a nombre
+  // de quien entrega y se entrega en el mismo paso.
+  const nuevo = pedido === 'nuevo'
+  const titulo = String(form.get('titulo') ?? '').trim().slice(0, 200)
+  if (nuevo && titulo.length < 5) return NextResponse.json({ error: 'Poné un título que diga qué entregás.' }, { status: 400 })
+  const c = nuevo
+    ? { id: 0, estado: 'pendiente', responsable_id: yo.id, pedido_por_id: null as number | null }
+    : await q1<{ id: number; estado: string; responsable_id: number | null; pedido_por_id: number | null }>(
+      'select id, estado, responsable_id, pedido_por_id from compromisos where codigo = $1', [pedido])
+  if (!c) return NextResponse.json({ error: 'No existe ese compromiso.' }, { status: 404 })
+  let codigo = pedido
+  const modo = nuevo || form.get('modo') === 'entrega' ? 'entrega' : 'comentario'
   const texto = String(form.get('texto') ?? '').trim().slice(0, 5000)
   const enlace = String(form.get('enlace') ?? '').trim().slice(0, 1000)
   const archivos = form.getAll('archivos').filter((a): a is File => a instanceof File && a.size > 0)
@@ -37,6 +45,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ codigo:
   const guardados: Awaited<ReturnType<typeof guardar>>[] = []
   try {
     for (const a of archivos) guardados.push(await guardar(a))
+    if (nuevo) {
+      const [{ n }] = await q<{ n: number }>('select coalesce(max(substring(codigo from 3)::int), 0) + 1 as n from compromisos')
+      codigo = 'C-' + String(n).padStart(3, '0')
+      const creado = await q1<{ id: number }>(
+        `insert into compromisos (codigo, titulo, etapa, tipo, responsable_id, vence, creado_por_id)
+         values ($1, $2, 'corto', $3, $4, current_date, $4) returning id`,
+        [codigo, titulo, yo.equipo ? 'entrega' : 'pedido', yo.id])
+      c.id = creado!.id
+      await q('insert into eventos (compromiso_id, persona_id, tipo, texto) values ($1,$2,$3,$4)',
+        [c.id, yo.id, 'creado', 'Se cargó al subir una entrega sin pedido previo.'])
+    }
     if (modo === 'entrega') await q('update compromisos set estado = $1 where id = $2', ['entregado', c.id])
     const datos = modo === 'entrega' ? { de: c.estado, a: 'entregado', enlace: enlace || undefined } : { enlace: enlace || undefined }
     const ev = await q1<{ id: number }>(
@@ -48,10 +67,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ codigo:
     await q('update compromisos set actualizado = now() where id = $1', [c.id])
   } catch (e) {
     for (const g of guardados) await borrar(g.clave).catch(() => {})
+    if (nuevo && c.id) await q('delete from compromisos where id = $1', [c.id]).catch(() => {})
     console.error('adjuntar', codigo, e)
     return NextResponse.json({ error: 'No se pudo guardar. Probá de nuevo.' }, { status: 500 })
   }
   revalidatePath('/', 'layout')
   revalidatePath(`/compromisos/${codigo}`)
-  return NextResponse.json({ ok: true })
+  return NextResponse.json({ ok: true, codigo })
 }
