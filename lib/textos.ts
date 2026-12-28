@@ -32,7 +32,7 @@ export function textoRecordatorio(c: { codigo: string; titulo: string; esperado:
     `Hola ${primerNombre(responsable) || ''}, ¿cómo va? ${segunda} «${c.titulo}»${vence}.`,
     c.esperado ? `Lo que necesitamos: ${c.esperado}` : '',
     c.bloquea ? `Sin esto se frena: ${c.bloquea.charAt(0).toLowerCase() + c.bloquea.slice(1)}` : '',
-    `Si ya lo tenés o se complica, avisame acá: ${url}`,
+    `Cuando lo tengas, subilo directo acá, con los archivos que haga falta, así queda todo registrado. Si se complica, avisame por ahí mismo: ${url}`,
     `Gracias. ${primerNombre(quien)}`,
   ].filter(Boolean).join('\n\n')
 }
@@ -53,4 +53,10 @@ export function enlaceWhatsApp(telefono: string, texto: string) {
 
 export function enlaceMail(email: string, asunto: string, texto: string) {
   return `mailto:${email}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(texto)}`
+}
+
+export function peso(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
+  return `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`
 }

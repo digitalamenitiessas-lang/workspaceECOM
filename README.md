@@ -16,6 +16,7 @@ Está separada a propósito del dashboard interno de Digital Amenities: acá ent
 | **Tablero** | Avance por etapa (relevar, corto, mediano, largo), dónde se traba (por responsable) y calendario de seis semanas. |
 | **Resumen** | La semana en una página: qué se resolvió, qué venció, qué vence. Texto listo para mandar a la Dirección. |
 | **Personas** | Quién es quién, con teléfono y mail para que los recordatorios salgan con un clic. |
+| **Archivos** | Cada compromiso acepta archivos en un comentario o al marcarlo entregado (hasta 25 MB cada uno y 60 MB por envío). Quedan en el historial y en la sección «Archivos». Solo se descargan con sesión iniciada; los ejecutables y las páginas web no se aceptan. Se guardan en `ARCHIVOS_DIR` (por defecto `.local/archivos`). |
 | **Asistente** | Botón en todas las pantallas. Responde en lenguaje natural con los datos del espacio («¿qué tengo pendiente?», «armame un recordatorio para lo más atrasado») y enlaza cada compromiso. Solo lee: para cambiar algo indica qué botón tocar. |
 
 ## Correr en la computadora
@@ -55,6 +56,7 @@ Variables de entorno:
 | `SESION_SECRETO` | Firma de las sesiones (32 caracteres o más al azar). |
 | `ACCESO_CLAVE` | Candado del sitio: solo entra quien abrió una vez `https://…/?k=CLAVE`. Recomendado, porque el ingreso es solo con el nombre. |
 | `FEED_TOKEN` | Token de los enlaces de solo lectura para Duet y el calendario. |
+| `ARCHIVOS_DIR` | Carpeta de los adjuntos. Por defecto, `.local/archivos` dentro de la app. |
 | `OPENROUTER_API_KEY` | Clave de OpenRouter para el asistente. Sin ella, el asistente avisa que no está configurado. |
 | `OPENROUTER_MODEL` | Modelo del asistente (por defecto `anthropic/claude-sonnet-5.6`). |
 | `URL_PUBLICA` | Dirección pública del sitio (se informa a OpenRouter). |

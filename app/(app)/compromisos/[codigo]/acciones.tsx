@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { SelectorArchivos, adjuntar } from './selector-archivos'
 import type { Compromiso } from '@/lib/datos'
 import { cambiarEstado, cambiarFecha, reasignar, registrarEscalamiento, registrarRecordatorio } from '@/lib/acciones'
 import { enlaceMail, enlaceWhatsApp, textoEscalamiento, textoRecordatorio } from '@/lib/textos'
@@ -21,6 +23,8 @@ export function Acciones({ c, yo, url, puede, escalable, referente, gente }: Pro
   const [abierto, setAbierto] = useState<string | null>(null)
   const [nota, setNota] = useState('')
   const [enlace, setEnlace] = useState('')
+  const [archivos, setArchivos] = useState<File[]>([])
+  const router = useRouter()
   const [copiado, setCopiado] = useState('')
   const abiertoEstado = ['pendiente', 'en_curso', 'bloqueado'].includes(c.estado)
   const esResp = c.responsable_id === yo.id
@@ -29,7 +33,7 @@ export function Acciones({ c, yo, url, puede, escalable, referente, gente }: Pro
     setError('')
     empezar(async () => {
       const r = await f()
-      if (r && r.ok === false) setError(r.error); else { setNota(''); setEnlace(''); setAbierto(null); despues?.() }
+      if (r && r.ok === false) setError(r.error); else { setNota(''); setEnlace(''); setArchivos([]); setAbierto(null); despues?.() }
     })
   }
 
@@ -71,13 +75,14 @@ export function Acciones({ c, yo, url, puede, escalable, referente, gente }: Pro
       )}
 
       {puede.estado && abiertoEstado && (
-        <Panel titulo={esResp ? 'Ya lo tengo' : 'Marcar entregado'} subtitulo="Contá qué se entregó y, si hay, pegá el enlace.">
+        <Panel titulo={esResp ? 'Ya lo tengo' : 'Marcar entregado'} subtitulo="Contá qué se entregó y adjuntá los archivos. Queda todo registrado acá.">
           {abierto === 'entregar' ? (
             <div className="space-y-2">
-              <textarea className="campo" rows={3} value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Ej.: Mandé por mail los TXT de octubre y noviembre." />
-              <input className="campo" value={enlace} onChange={(e) => setEnlace(e.target.value)} placeholder="Enlace (opcional)" />
+              <textarea className="campo" rows={3} value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Ej.: Van los TXT de octubre y noviembre." />
+              <SelectorArchivos archivos={archivos} cambiar={setArchivos} />
+              <input className="campo" value={enlace} onChange={(e) => setEnlace(e.target.value)} placeholder="Enlace a una carpeta compartida (opcional)" />
               <div className="flex gap-2">
-                <button className="boton-primario" disabled={pendiente || !nota.trim()} onClick={() => correr(() => cambiarEstado(c.codigo, 'entregado', nota, enlace))}>Entregar</button>
+                <button className="boton-primario" disabled={pendiente || !nota.trim()} onClick={() => correr(() => adjuntar(c.codigo, { modo: 'entrega', texto: nota, enlace }, archivos), () => router.refresh())}>{pendiente && archivos.length ? 'Subiendo…' : 'Entregar'}</button>
                 <button className="boton-suave" onClick={() => setAbierto(null)}>Cancelar</button>
               </div>
             </div>

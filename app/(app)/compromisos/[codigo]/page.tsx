@@ -9,6 +9,7 @@ import { Acciones } from './acciones'
 import { Pruebas } from './pruebas'
 import { Comentar } from './comentar'
 import { Historial } from './historial'
+import { ListaArchivos } from './archivos'
 
 export default async function Detalle({ params }: { params: Promise<{ codigo: string }> }) {
   const yo = await requierePersona()
@@ -16,6 +17,7 @@ export default async function Detalle({ params }: { params: Promise<{ codigo: st
   const c = await compromiso(codigo)
   if (!c) notFound()
   const [hist, tests, gente] = await Promise.all([eventos(c.id), pruebas(c.id), personas()])
+  const archivos = hist.flatMap((e) => e.archivos ?? []).reverse()
   const h = await headers()
   const url = `${h.get('x-forwarded-proto') ?? 'http'}://${h.get('host')}/compromisos/${c.codigo}`
   const referente = gente.find((p) => p.referente) ?? null
@@ -64,6 +66,13 @@ export default async function Detalle({ params }: { params: Promise<{ codigo: st
         <div className="min-w-0 space-y-5">
           {tests.length > 0 && <Pruebas codigo={c.codigo} pruebas={tests} equipo={yo.equipo} />}
           {tests.length === 0 && yo.equipo && c.tipo === 'entrega' && <Pruebas codigo={c.codigo} pruebas={[]} equipo />}
+          {archivos.length > 0 && (
+            <section className="tarjeta p-5">
+              <h2 className="text-base font-extrabold text-marino">Archivos</h2>
+              <p className="mb-3 text-sm text-gris">Todo lo que se subió en este compromiso, lo último arriba.</p>
+              <ListaArchivos archivos={archivos} conAutor />
+            </section>
+          )}
           <section className="tarjeta p-5">
             <h2 className="mb-4 text-base font-extrabold text-marino">Historial</h2>
             <Historial eventos={hist} />

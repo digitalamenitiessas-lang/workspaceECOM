@@ -16,8 +16,9 @@ export async function contexto(yo: Persona): Promise<string> {
   const [todos, gente, ultimos] = await Promise.all([
     compromisos(),
     personas(),
-    q<{ creado: string; tipo: string; texto: string; persona: string | null; codigo: string }>(
-      `select e.creado, e.tipo, e.texto, p.nombre as persona, c.codigo
+    q<{ creado: string; tipo: string; texto: string; persona: string | null; codigo: string; adjuntos: string | null }>(
+      `select e.creado, e.tipo, e.texto, p.nombre as persona, c.codigo,
+              (select string_agg(a.nombre, ', ') from archivos a where a.evento_id = e.id) as adjuntos
          from eventos e join compromisos c on c.id = e.compromiso_id left join personas p on p.id = e.persona_id
         order by e.creado desc, e.id desc limit 80`),
   ])
@@ -56,7 +57,7 @@ export async function contexto(yo: Persona): Promise<string> {
     ...todos.map(linea),
     '',
     `## Últimos movimientos (del más nuevo al más viejo)`,
-    ...ultimos.map((e) => `- ${fechaHora(e.creado)} · ${e.codigo} · ${e.tipo} · ${e.persona ?? '—'}: ${e.texto}`),
+    ...ultimos.map((e) => `- ${fechaHora(e.creado)} · ${e.codigo} · ${e.tipo} · ${e.persona ?? '—'}: ${e.texto}${e.adjuntos ? ` (adjuntó: ${e.adjuntos})` : ''}`),
   ].join('\n')
 }
 

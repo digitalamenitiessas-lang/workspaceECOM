@@ -1,5 +1,6 @@
 import type { Evento } from '@/lib/datos'
 import { fechaHora } from '@/lib/textos'
+import { ListaArchivos } from './archivos'
 
 const TITULO: Record<string, string> = {
   creado: 'Creado', comentario: 'Comentario', estado: 'Actualización', recordatorio: 'Recordatorio', escalado: 'Escalado',
@@ -21,7 +22,8 @@ export function Historial({ eventos }: { eventos: Evento[] }) {
             <span className="ml-auto text-xs font-semibold text-gris">{fechaHora(e.creado)}</span>
           </div>
           {e.texto && <p className="mt-1 whitespace-pre-line text-sm text-tinta/90">{e.texto}</p>}
-          {e.datos?.enlace && <a href={e.datos.enlace} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm font-semibold text-marino underline">Ver lo entregado</a>}
+          {e.datos?.enlace && <a href={e.datos.enlace} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm font-semibold text-marino underline">Abrir el enlace</a>}
+          {e.archivos && e.archivos.length > 0 && <div className="mt-2"><ListaArchivos archivos={e.archivos} /></div>}
         </li>
       ))}
     </ol>

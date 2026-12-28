@@ -14,7 +14,7 @@
 #   - clona el repo, instala, compila (nice 19) y crea ecomws.service (127.0.0.1:3220)
 #   - sitio de Caddy en /etc/caddy/ecomws.caddy, con respaldo del Caddyfile
 #   - deploy-ecomws (actualizar), ecomws-clave (cargar la clave de OpenRouter)
-#     y un respaldo diario de la base en /root/respaldos/ecomws
+#     y un respaldo diario de la base y los adjuntos en /root/respaldos/ecomws
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
@@ -110,9 +110,13 @@ install -m 755 "$DIR/deploy/vps/ecomws-clave.sh" /usr/local/bin/ecomws-clave
 mkdir -p /root/respaldos/ecomws
 cat > /etc/cron.daily/ecomws-respaldo <<'EOF'
 #!/bin/sh
-# Respaldo diario de la base del espacio ECOM; guarda los últimos 30.
+# Respaldo diario de la base y de los archivos adjuntos del espacio ECOM; guarda los últimos 30.
 sudo -u postgres pg_dump ecomws | gzip > /root/respaldos/ecomws/ecomws-$(date +%F).sql.gz
 ls -1t /root/respaldos/ecomws/*.sql.gz | tail -n +31 | xargs -r rm -f
+if [ -d /home/ecomws/app/.local/archivos ]; then
+  tar -czf /root/respaldos/ecomws/archivos-$(date +%F).tar.gz -C /home/ecomws/app/.local archivos
+  ls -1t /root/respaldos/ecomws/archivos-*.tar.gz | tail -n +31 | xargs -r rm -f
+fi
 EOF
 chmod 755 /etc/cron.daily/ecomws-respaldo
 

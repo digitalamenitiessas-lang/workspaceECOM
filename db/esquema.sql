@@ -66,3 +66,18 @@ create table if not exists resultados (
   creado        timestamptz not null default now()
 );
 create index if not exists resultados_prueba on resultados (prueba_id, creado);
+
+-- Archivos adjuntos a un comentario o a una entrega. El contenido va al disco
+-- (carpeta ARCHIVOS_DIR, por defecto .local/archivos) con un nombre al azar.
+create table if not exists archivos (
+  id            serial primary key,
+  compromiso_id int not null references compromisos(id) on delete cascade,
+  evento_id     int references eventos(id) on delete set null,
+  persona_id    int references personas(id),
+  nombre        text not null,
+  tipo          text not null default 'application/octet-stream',
+  tamano        int not null default 0,
+  clave         text not null unique,
+  creado        timestamptz not null default now()
+);
+create index if not exists archivos_compromiso on archivos (compromiso_id, creado);

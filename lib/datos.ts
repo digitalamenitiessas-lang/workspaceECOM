@@ -54,13 +54,26 @@ export async function compromiso(codigo: string) {
   return q1<Compromiso>(`${SELECT} where c.codigo = $1`, [codigo])
 }
 
-export type Evento = { id: number; tipo: string; texto: string; datos: any; creado: string; persona: string | null; codigo?: string; titulo?: string }
+export type Adjunto = { id: number; evento_id: number | null; nombre: string; tipo: string; tamano: number; creado: string; persona: string | null }
+export type Evento = { id: number; tipo: string; texto: string; datos: any; creado: string; persona: string | null; codigo?: string; titulo?: string; archivos?: Adjunto[] }
 
 export async function eventos(compromisoId: number) {
-  return q<Evento>(
-    `select e.id, e.tipo, e.texto, e.datos, e.creado, p.nombre as persona
-       from eventos e left join personas p on p.id = e.persona_id
-      where e.compromiso_id = $1 order by e.creado, e.id`, [compromisoId])
+  const [evs, adj] = await Promise.all([
+    q<Evento>(
+      `select e.id, e.tipo, e.texto, e.datos, e.creado, p.nombre as persona
+         from eventos e left join personas p on p.id = e.persona_id
+        where e.compromiso_id = $1 order by e.creado, e.id`, [compromisoId]),
+    adjuntos(compromisoId),
+  ])
+  for (const e of evs) e.archivos = adj.filter((a) => a.evento_id === e.id).reverse()
+  return evs
+}
+
+export async function adjuntos(compromisoId: number) {
+  return q<Adjunto>(
+    `select a.id, a.evento_id, a.nombre, a.tipo, a.tamano, a.creado, p.nombre as persona
+       from archivos a left join personas p on p.id = a.persona_id
+      where a.compromiso_id = $1 order by a.creado desc, a.id desc`, [compromisoId])
 }
 
 export async function novedades(desde: string | null, limite = 12) {
