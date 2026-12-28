@@ -9,7 +9,7 @@ import { Acciones } from './acciones'
 import { Pruebas } from './pruebas'
 import { Comentar } from './comentar'
 import { Historial } from './historial'
-import { ListaArchivos } from './archivos'
+import { ListaArchivos } from '@/components/archivos'
 
 export default async function Detalle({ params }: { params: Promise<{ codigo: string }> }) {
   const yo = await requierePersona()

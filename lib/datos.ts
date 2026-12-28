@@ -126,3 +126,31 @@ export function lado(c: Pick<Compromiso, 'tipo' | 'responsable_org'>): 'DA' | 'E
 
 export const etiquetaEtapa = (v: string) => ETAPAS.find((e) => e.v === v)?.l ?? v
 export const etiquetaEstado = (v: string) => ESTADOS.find((e) => e.v === v)?.l ?? v
+
+export type Entrega = Evento & { persona_org: string | null; codigo: string; titulo: string; c_tipo: string; c_estado: string; responsable_org: string | null }
+
+/** Entregas (de los dos lados) y todo comentario que trajo archivos, lo último primero. */
+export async function entregas(limite = 300) {
+  const evs = await q<Entrega>(
+    `select e.id, e.tipo, e.texto, e.datos, e.creado, p.nombre as persona, p.organizacion as persona_org,
+            c.codigo, c.titulo, c.tipo as c_tipo, c.estado as c_estado, r.organizacion as responsable_org
+       from eventos e
+       join compromisos c on c.id = e.compromiso_id
+       left join personas p on p.id = e.persona_id
+       left join personas r on r.id = c.responsable_id
+      where e.tipo = 'entrega' or exists (select 1 from archivos a where a.evento_id = e.id)
+      order by e.creado desc, e.id desc limit $1`, [limite])
+  if (!evs.length) return evs
+  const adj = await q<Adjunto>(
+    `select a.id, a.evento_id, a.nombre, a.tipo, a.tamano, a.creado, p.nombre as persona
+       from archivos a left join personas p on p.id = a.persona_id
+      where a.evento_id = any($1::int[]) order by a.id`, [evs.map((e) => e.id)])
+  for (const e of evs) e.archivos = adj.filter((a) => a.evento_id === e.id)
+  return evs
+}
+
+/** Quién entregó: la organización de quien lo subió; si no quedó la persona, el lado del compromiso. */
+export function quienEntrego(e: Entrega): 'DA' | 'ECOM' {
+  if (e.persona_org) return e.persona_org === 'DA' ? 'DA' : 'ECOM'
+  return lado({ tipo: e.c_tipo, responsable_org: e.responsable_org })
+}

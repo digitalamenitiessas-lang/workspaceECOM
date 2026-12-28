@@ -1,10 +1,11 @@
 import Link from 'next/link'
 import { requierePersona } from '@/lib/sesion'
-import { compromisos, novedades, vencido, abierto, lado } from '@/lib/datos'
+import { compromisos, novedades, vencido, abierto, lado, entregas, quienEntrego } from '@/lib/datos'
+import { Clip } from '@/components/archivos'
 import { FilaCompromiso, Seccion, Vacio, Numero } from '@/components/ui'
 import { Novedades } from '@/components/novedades'
 import { MarcarVisita } from '@/components/marcar-visita'
-import { primerNombre } from '@/lib/textos'
+import { primerNombre, fechaHora } from '@/lib/textos'
 
 export default async function MiPanel() {
   const yo = await requierePersona()
@@ -19,7 +20,7 @@ export default async function MiPanel() {
   const sinResp = abiertos.filter((c) => !c.responsable_id)
   const misVencidos = aCargo.filter(vencido)
   const esperoVencidos = espero.filter(vencido)
-  const nov = await novedades(yo.ultima_visita, 10)
+  const [nov, ultimas] = await Promise.all([novedades(yo.ultima_visita, 10), entregas(5)])
 
   return (
     <div className="space-y-6">
@@ -71,9 +72,28 @@ export default async function MiPanel() {
             </Seccion>
           )}
         </div>
-        <Seccion titulo={yo.ultima_visita ? 'Desde tu última visita' : 'Últimas novedades'} className="h-fit">
-          <Novedades eventos={nov} />
-        </Seccion>
+        <div className="h-fit space-y-6">
+          <Seccion titulo="Últimas entregas" extra={<Link href="/entregas" className="text-xs font-semibold text-magenta hover:underline">Ver todas</Link>}>
+            {ultimas.length === 0 ? <Vacio>Todavía no se entregó nada.</Vacio> : (
+              <ul className="space-y-1">
+                {ultimas.map((e) => (
+                  <li key={e.id}>
+                    <Link href={`/compromisos/${e.codigo}`} className="flex min-w-0 items-start gap-2 rounded-xl px-2 py-2 hover:bg-fondo">
+                      <span className={`chip mt-0.5 shrink-0 ${quienEntrego(e) === 'DA' ? 'bg-marino text-white' : 'bg-linear-to-r from-rojo to-vino text-white'}`}>{quienEntrego(e) === 'DA' ? 'DA' : 'ECOM'}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-marino">{e.titulo}</span>
+                        <span className="block truncate text-xs text-gris">{e.persona ?? (quienEntrego(e) === 'DA' ? 'Digital Amenities' : 'ECOM')} · {fechaHora(e.creado)}{e.archivos?.length ? <> · <Clip /> {e.archivos.length}</> : null}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Seccion>
+          <Seccion titulo={yo.ultima_visita ? 'Desde tu última visita' : 'Últimas novedades'}>
+            <Novedades eventos={nov} />
+          </Seccion>
+        </div>
       </div>
     </div>
   )

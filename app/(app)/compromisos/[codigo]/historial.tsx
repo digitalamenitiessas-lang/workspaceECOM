@@ -1,6 +1,6 @@
 import type { Evento } from '@/lib/datos'
 import { fechaHora } from '@/lib/textos'
-import { ListaArchivos } from './archivos'
+import { ListaArchivos } from '@/components/archivos'
 
 const TITULO: Record<string, string> = {
   creado: 'Creado', comentario: 'Comentario', estado: 'Actualización', recordatorio: 'Recordatorio', escalado: 'Escalado',

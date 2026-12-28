@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { headers } from 'next/headers'
 import { requierePersona } from '@/lib/sesion'
 import { armarResumen, resumenEnTexto } from '@/lib/resumen'
@@ -18,6 +19,7 @@ export default async function Resumen() {
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight text-marino">Resumen de la semana</h1>
           <p className="mt-1 text-gris">Del {fecha(r.desde)} al {fecha(r.hasta)}. Para mandar a la Dirección o leer en dos minutos.</p>
+          <Link href="/tablero" className="mt-1 inline-block text-sm font-semibold text-marino underline md:hidden">Ver el tablero por etapa</Link>
         </div>
         <div className="no-imprimir flex gap-2">
           <Copiar texto={texto} etiqueta="Copiar para WhatsApp" />
